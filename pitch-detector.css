@@ -1,16 +1,18 @@
 :root {
   --bg: #f6f5f1;
-  --surface: #ffffff;
+  --surface: #fff;
   --text: #1d1d1b;
   --muted: #6d6c66;
   --track: #dedcd4;
   --accent: #d9482b;
   --in-tune: #2f9e5b;
+
   box-sizing: border-box;
-  padding-top: env(safe-area-inset-top, 0px);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-top: env(safe-area-inset-top, 0);
+  padding-bottom: env(safe-area-inset-bottom, 0);
   color-scheme: light;
 }
+
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #151514;
@@ -20,9 +22,11 @@
     --track: #34332f;
     --accent: #ff7a59;
     --in-tune: #4fd08a;
+
     color-scheme: dark;
   }
 }
+
 :root[data-theme="dark"] {
   --bg: #151514;
   --surface: #1f1f1d;
@@ -31,10 +35,16 @@
   --track: #34332f;
   --accent: #ff7a59;
   --in-tune: #4fd08a;
+
   color-scheme: dark;
 }
 
-html, body { height: 100%; margin: 0; }
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
 body {
   display: grid;
   place-items: center;
@@ -57,12 +67,30 @@ body {
   line-height: 1;
   transition: color 120ms;
 }
-.note .octave { font-size: 2rem; color: var(--muted); }
-.tuner[data-in-tune="true"] .note { color: var(--in-tune); }
 
-.frequency, .cents { color: var(--muted); font-variant-numeric: tabular-nums; }
-.frequency { margin: 0.75rem 0 0; font-size: 1.25rem; }
-.cents { margin: 0.25rem 0 1.5rem; }
+.note .octave {
+  font-size: 2rem;
+  color: var(--muted);
+}
+
+.tuner[data-in-tune="true"] .note {
+  color: var(--in-tune);
+}
+
+.frequency,
+.cents {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.frequency {
+  margin: 0.75rem 0 0;
+  font-size: 1.25rem;
+}
+
+.cents {
+  margin: 0.25rem 0 1.5rem;
+}
 
 .meter {
   position: relative;
@@ -71,6 +99,7 @@ body {
   border-radius: 999px;
   background: var(--track);
 }
+
 .meter::before {
   content: "";
   position: absolute;
@@ -80,6 +109,7 @@ body {
   height: 1.3rem;
   background: var(--muted);
 }
+
 .needle {
   position: absolute;
   top: 50%;
@@ -89,11 +119,19 @@ body {
   border-radius: 50%;
   background: var(--accent);
   transform: translate(-50%, -50%);
-  transition: left 80ms linear, opacity 200ms;
+  transition:
+    left 80ms linear,
+    opacity 200ms;
   opacity: 0.25;
 }
-.tuner[data-active="true"] .needle { opacity: 1; }
-.tuner[data-in-tune="true"] .needle { background: var(--in-tune); }
+
+.tuner[data-active="true"] .needle {
+  opacity: 1;
+}
+
+.tuner[data-in-tune="true"] .needle {
+  background: var(--in-tune);
+}
 
 button {
   padding: 0.8rem 2rem;
@@ -105,4 +143,27 @@ button {
   font-weight: 600;
   cursor: pointer;
 }
-.status { min-height: 1.25rem; margin: 1rem 0 0; color: var(--muted); font-size: 0.9rem; }
+
+.fixed-do {
+  display: flex;
+  width: max-content;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 1rem 0 0 auto;
+  color: var(--text);
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.fixed-do input {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--accent);
+}
+
+.status {
+  min-height: 1.25rem;
+  margin: 1rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}

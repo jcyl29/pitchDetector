@@ -1,4 +1,5 @@
 const NOTE_NAMES = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
+const FIXED_DO_NAMES = ["Do", "Di", "Re", "Ri", "Mi", "Fa", "Fi", "Sol", "Si", "La", "Li", "Ti"];
 const CONCERT_A = 440;
 const IN_TUNE_CENTS = 5;
 
@@ -121,6 +122,10 @@ class TunerView {
     this.#refs.toggle.addEventListener("click", handler);
   }
 
+  onFixedDoChange(handler) {
+    this.#refs.fixedDo.addEventListener("change", handler);
+  }
+
   showRunning(isRunning) {
     this.#root.dataset.active = isRunning;
     this.#refs.toggle.textContent = isRunning ? "Stop" : "Start";
@@ -132,7 +137,8 @@ class TunerView {
   }
 
   showNote({ frequency }, { name, octave, cents }) {
-    this.#refs.name.textContent = name;
+    const noteIndex = NOTE_NAMES.indexOf(name);
+    this.#refs.name.textContent = this.#refs.fixedDo.checked ? FIXED_DO_NAMES[noteIndex] : name;
     this.#refs.octave.textContent = octave;
     this.#refs.frequency.textContent = `${frequency.toFixed(1)} Hz`;
     this.#refs.cents.textContent = `${cents > 0 ? "+" : ""}${cents} cents`;
@@ -155,9 +161,13 @@ class TunerController {
   #detector = new PitchDetector();
   #view = new TunerView();
   #frameId = null;
+  #lastPitch = null;
 
   constructor() {
     this.#view.onToggle(() => (this.#isRunning ? this.#stop() : this.#start()));
+    this.#view.onFixedDoChange(() => {
+      if (this.#lastPitch) this.#view.showNote(this.#lastPitch.pitch, this.#lastPitch.note);
+    });
   }
 
   get #isRunning() {
@@ -186,7 +196,10 @@ class TunerController {
 
   #tick = () => {
     const pitch = this.#detector.detect(this.#microphone.read(), this.#microphone.sampleRate);
-    if (pitch) this.#view.showNote(pitch, describeNote(pitch.frequency));
+    if (pitch) {
+      this.#lastPitch = { pitch, note: describeNote(pitch.frequency) };
+      this.#view.showNote(pitch, this.#lastPitch.note);
+    }
     this.#frameId = requestAnimationFrame(this.#tick);
   };
 }

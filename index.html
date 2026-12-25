@@ -1,21 +1,24 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pitch Detector</title>
-<link rel="stylesheet" href="./pitch-detector.css">
-</head>
-<body>
-  <main class="tuner" data-active="false" data-in-tune="false">
-    <div class="note"><span data-ref="name">–</span><span class="octave" data-ref="octave"></span></div>
-    <p class="frequency" data-ref="frequency">– Hz</p>
-    <p class="cents" data-ref="cents">&nbsp;</p>
-    <div class="meter"><div class="needle"></div></div>
-    <button type="button" data-ref="toggle">Start</button>
-    <p class="status" data-ref="status" role="status"></p>
-  </main>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Pitch Detector</title>
+    <link rel="stylesheet" href="./pitch-detector.css" />
+  </head>
+  <body>
+    <main class="tuner" data-active="false" data-in-tune="false">
+      <div class="note">
+        <span data-ref="name">–</span><span class="octave" data-ref="octave"></span>
+      </div>
+      <p class="frequency" data-ref="frequency">– Hz</p>
+      <p class="cents" data-ref="cents">&nbsp;</p>
+      <div class="meter"><div class="needle"></div></div>
+      <button type="button" data-ref="toggle">Start</button>
+      <p class="status" data-ref="status" role="status"></p>
+      <label class="fixed-do"><input type="checkbox" data-ref="fixedDo" /> Fixed do</label>
+    </main>
 
-<script type="module" src="./pitch-detector.js"></script>
-</body>
+    <script type="module" src="./pitch-detector.js"></script>
+  </body>
 </html>
