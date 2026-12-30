@@ -39,7 +39,10 @@ export class TunerController {
     this.#view.settings.onChange((key, value) =>
       this.#applySettings({ ...this.#settings, [key]: value }),
     );
-    this.#view.settings.onRestoreDefaults(() => this.#applySettings({ ...DEFAULT_SETTINGS }));
+    this.#view.settings.onRestoreDefaults(() => {
+      this.#applySettings({ ...DEFAULT_SETTINGS });
+      this.#view.settings.render(this.#settings);
+    });
     this.#view.settings.render(this.#settings);
 
     this.#renderSequence();
@@ -73,7 +76,6 @@ export class TunerController {
     saveSettings(next);
     this.#detector.configure(next);
     this.#segmenter.configure(next);
-    this.#view.settings.render(next);
     if (noteCountChanged) this.#reset();
     else if (editRangeChanged) this.#renderSequence();
   }

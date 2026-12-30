@@ -5,7 +5,7 @@ export const SETTINGS = [
   {
     key: "noteCount",
     label: "Notes to record",
-    min: 1,
+    min: 4,
     max: 32,
     step: 1,
     value: 8,

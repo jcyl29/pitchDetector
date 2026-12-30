@@ -236,6 +236,8 @@ button.secondary {
 }
 
 .settings-grid input {
+  /* Hides the spinner arrows; dragging the number replaces them on desktop. */
+  appearance: textfield;
   width: 5.5rem;
   padding: 0.3rem 0.5rem;
   border: 1px solid var(--track);
@@ -307,4 +309,10 @@ button:disabled {
 .icon-button svg {
   width: 1.4rem;
   height: 1.4rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .settings-grid input:not(:focus) {
+    cursor: ns-resize;
+  }
 }

@@ -68,7 +68,7 @@ Each recorded note is a native `<select>` listing every semitone within the *Edi
 
 ## Settings
 
-Open **Settings** under the buttons. Changes apply immediately and are saved in your browser (`localStorage`). Hover a label for a short hint, and **Restore defaults** resets everything. Values are checked by the browser's own input validation (min, max, step), so an invalid entry is flagged and not applied. The list, ranges and defaults live in `src/settings/settings.mjs`, and the panel is generated from it.
+Open **Settings** under the buttons. Changes apply immediately and are saved in your browser (`localStorage`). Hover a label for a short hint, and **Restore defaults** resets everything. With a mouse you can drag a number up or down to change it (hold Shift for finer steps); a plain click on the number lets you type instead. On phones and tablets the inputs are plain native number fields, so tapping one opens the number keypad. Values are checked by the browser's own input validation (min, max, step), so an invalid entry is flagged and not applied. The list, ranges and defaults live in `src/settings/settings.mjs`, and the panel is generated from it.
 
 | Setting | Default | Range | What it does |
 | --- | --- | --- | --- |
@@ -101,4 +101,4 @@ Tests sit next to the code they cover (`*.test.mjs`).
 - `src/music/`: note and frequency conversion, note timing, MIDI file encoding, and the note segmenter that turns pitch frames into notes.
 - `src/settings/`: the list of tunable settings, their defaults and persistence.
 - `src/ui/`: the DOM views (tuner readout, note slots, settings panel) and the stylesheet.
-- `src/lib/`: small shared helpers (math, option picking, DOM creation, file download).
+- `src/lib/`: small shared helpers (math, option picking, DOM creation, file download, drag-to-adjust).
