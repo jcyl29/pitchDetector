@@ -270,3 +270,21 @@ button:disabled {
   opacity: 0.4;
   cursor: default;
 }
+
+.sequence li select {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  text-align-last: center;
+  appearance: none;
+  cursor: pointer;
+}
+
+.sequence li select option {
+  background: var(--surface);
+  color: var(--text);
+}

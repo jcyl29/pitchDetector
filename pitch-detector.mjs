@@ -135,7 +135,27 @@ class Microphone {
   }
 }
 
+const SEMITONES_PER_OCTAVE = 12;
+const DELETE = "delete";
+
+// Offers every semitone within `octaves` octaves above and below `midi`.
+function fillNoteOptions(select, midi, octaves) {
+  const options = [];
+  const reach = octaves * SEMITONES_PER_OCTAVE;
+  for (let value = Math.max(0, midi - reach); value <= Math.min(127, midi + reach); value++) {
+    options.push(new Option(formatMidi(value), value, false, value === midi));
+  }
+  // <hr> is a native separator inside a <select>.
+  select.replaceChildren(
+    ...options,
+    document.createElement("hr"),
+    new Option("Delete note", DELETE),
+  );
+}
+
 class TunerView {
+  #onNoteEdit = null;
+  #onNoteDelete = null;
   #root = document.querySelector(".tuner");
   #refs = Object.fromEntries(
     [...document.querySelectorAll("[data-ref]")].map((el) => [el.dataset.ref, el]),
@@ -213,11 +233,41 @@ class TunerView {
     this.#root.style.setProperty("--hold", progress);
   }
 
-  showSequence(notes, capacity) {
+  onNoteEdit(handler) {
+    this.#onNoteEdit = handler;
+  }
+
+  onNoteDelete(handler) {
+    this.#onNoteDelete = handler;
+  }
+
+  // A native <select> styled as the slot: clicking the note opens the menu directly.
+  #noteSelect(index, midi, octaves) {
+    const select = document.createElement("select");
+    select.ariaLabel = `Note ${index + 1}`;
+    fillNoteOptions(select, midi, octaves);
+    select.addEventListener("change", () => {
+      if (select.value === DELETE) {
+        this.#onNoteDelete?.(index);
+        return;
+      }
+      const edited = Number(select.value);
+      this.#onNoteEdit?.(index, edited);
+      // Re-centre the choices on the new note; keeps focus because the element is reused.
+      fillNoteOptions(select, edited, octaves);
+    });
+    return select;
+  }
+
+  showSequence(notes, capacity, octaves) {
     const slots = Array.from({ length: capacity }, (_, index) => {
       const slot = document.createElement("li");
       const midi = notes[index]?.midi;
-      slot.textContent = midi === undefined ? "–" : formatMidi(midi);
+      if (midi === undefined) {
+        slot.textContent = "–";
+      } else {
+        slot.append(this.#noteSelect(index, midi, octaves));
+      }
       slot.dataset.filled = midi !== undefined;
       slot.dataset.next = index === notes.length;
       return slot;
@@ -272,12 +322,20 @@ class TunerController {
   constructor() {
     this.#view.onToggle(() => (this.#isRunning ? this.#stop() : this.#start()));
     this.#view.onReset(() => this.#reset());
+    this.#view.onNoteDelete((index) => this.#deleteNote(index));
+    this.#view.onNoteEdit((index, midi) => {
+      this.#notes[index] = { midi, cents: 0 };
+    });
     this.#view.onPlay(() => (this.#player.isPlaying ? this.#player.stop() : this.#play()));
     this.#view.onDefaults(() => this.#applySettings({ ...DEFAULT_SETTINGS }));
     this.#view.showSettings(this.#settings, (key, value) =>
       this.#applySettings({ ...this.#settings, [key]: value }),
     );
-    this.#view.showSequence(this.#notes, this.#maxNotes);
+    this.#renderSequence();
+  }
+
+  #renderSequence() {
+    this.#view.showSequence(this.#notes, this.#maxNotes, this.#settings.editOctaves);
   }
 
   get #maxNotes() {
@@ -286,6 +344,7 @@ class TunerController {
 
   #applySettings(next) {
     const noteCountChanged = next.noteCount !== this.#settings.noteCount;
+    const editRangeChanged = next.editOctaves !== this.#settings.editOctaves;
     this.#settings = next;
     saveSettings(next);
     this.#detector.configure(next);
@@ -294,6 +353,7 @@ class TunerController {
       this.#applySettings({ ...this.#settings, [key]: value }),
     );
     if (noteCountChanged) this.#reset();
+    else if (editRangeChanged) this.#renderSequence();
   }
 
   #play() {
@@ -306,14 +366,27 @@ class TunerController {
     });
   }
 
+  #deleteNote(index) {
+    this.#player.stop();
+    this.#notes.splice(index, 1);
+    this.#renderSequence();
+    // A freed slot means recording can continue.
+    this.#phase = null;
+    this.#view.showStatus(this.#restingStatus);
+  }
+
+  get #restingStatus() {
+    if (this.#notes.length >= this.#maxNotes) return this.#fullMessage;
+    return this.#isRunning ? PHASE_MESSAGES.idle : "";
+  }
+
   #onPlaybackEnd() {
     this.#view.showPlayback(false);
     this.#view.showPlayingNote(null);
     // The microphone may have heard the speakers; start segmentation from a clean state.
     this.#segmenter = new NoteSegmenter(this.#settings);
     this.#phase = null;
-    const isFull = this.#notes.length >= this.#maxNotes;
-    this.#view.showStatus(isFull ? this.#fullMessage : this.#isRunning ? PHASE_MESSAGES.idle : "");
+    this.#view.showStatus(this.#restingStatus);
   }
 
   get #fullMessage() {
@@ -325,7 +398,7 @@ class TunerController {
     this.#notes = [];
     this.#segmenter = new NoteSegmenter(this.#settings);
     this.#phase = null;
-    this.#view.showSequence(this.#notes, this.#maxNotes);
+    this.#renderSequence();
     this.#view.showPhase("idle", 0);
     this.#view.showStatus(this.#isRunning ? PHASE_MESSAGES.idle : "");
   }
@@ -366,7 +439,7 @@ class TunerController {
 
     if (note) {
       this.#notes.push(note);
-      this.#view.showSequence(this.#notes, this.#maxNotes);
+      this.#renderSequence();
     }
     if (this.#notes.length === this.#maxNotes) {
       this.#phase = "done";
