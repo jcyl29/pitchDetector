@@ -31,6 +31,7 @@ export class TunerController {
     this.#view.onExport(() => this.#exportMidi());
     this.#view.onPlay(() => (this.#player.isPlaying ? this.#player.stop() : this.#play()));
 
+    this.#view.sequence.onPress(() => this.#player.stop());
     this.#view.sequence.onDelete((index) => this.#deleteNote(index));
     this.#view.sequence.onEdit((index, midi) => {
       this.#notes[index] = { midi, cents: 0 };

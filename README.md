@@ -22,7 +22,7 @@ Git runs `pnpm format:check` before each commit. To enable the tracked hook in a
 1. Press **Start** and allow the microphone.
 2. Hum a note and hold it steady. The bar under the meter fills; when it is full, the note is recorded into the next slot.
 3. Pause (or re-articulate, "mm-mm") before humming the same note again. Humming a different note records it straight away.
-4. Click a recorded note to change it to another pitch, or to delete it. **Play** plays the notes back as eighth notes at the playback tempo (80 BPM by default). The download icon at the top right of the card (**Export MIDI**) downloads the same notes, tempo and timing as a `.mid` file. **Reset** clears everything.
+4. Click a recorded note to open a menu and change it to another pitch, or to delete it. With a mouse you can also drag a note up or down to step through the same pitches. Pressing a note while playback is running stops the playback. **Play** plays the notes back as eighth notes at the playback tempo (80 BPM by default). The download icon at the top right of the card (**Export MIDI**) downloads the same notes, tempo and timing as a `.mid` file. **Reset** clears everything.
 
 `pnpm test` runs the unit tests.
 

@@ -312,7 +312,8 @@ button:disabled {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .settings-grid input:not(:focus) {
+  .settings-grid input:not(:focus),
+  .sequence li select {
     cursor: ns-resize;
   }
 }

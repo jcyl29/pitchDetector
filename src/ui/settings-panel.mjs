@@ -1,5 +1,5 @@
 import { element } from "../lib/dom.mjs";
-import { attachScrub } from "../lib/scrub.mjs";
+import { scrubNumberInput } from "../lib/scrub.mjs";
 import { DEFAULT_SETTINGS, SETTINGS } from "../settings/settings.mjs";
 
 /** Number inputs generated from the SETTINGS list, using native HTML constraint validation. */
@@ -58,7 +58,7 @@ export class SettingsPanel {
       if (input.reportValidity()) this.#onChange?.(key, input.valueAsNumber);
     });
     // With a mouse the number can be dragged; touch devices use the native number keypad.
-    attachScrub(input);
+    scrubNumberInput(input);
     return element(
       "label",
       {

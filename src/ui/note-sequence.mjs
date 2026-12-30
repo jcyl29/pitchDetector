@@ -1,4 +1,5 @@
 import { element } from "../lib/dom.mjs";
+import { attachScrub } from "../lib/scrub.mjs";
 import { formatMidi, midiRange } from "../music/notes.mjs";
 
 const DELETE = "delete";
@@ -30,6 +31,13 @@ export class NoteSequence {
     this.#onDelete = handler;
   }
 
+  /** Called when the user presses on a recorded note, before anything else happens. */
+  onPress(handler) {
+    this.#list.addEventListener("pointerdown", (event) => {
+      if (event.target.closest("select")) handler();
+    });
+  }
+
   render(notes, capacity, octaves) {
     const slots = Array.from({ length: capacity }, (_, index) => {
       const midi = notes[index]?.midi;
@@ -51,10 +59,13 @@ export class NoteSequence {
     });
   }
 
-  // A <select> styled as the slot, so clicking the note opens the menu directly.
+  // A <select> styled as the slot. With a touch screen, tapping it opens the native menu. With a
+  // mouse, dragging it up or down steps through the same notes the menu offers, and clicking
+  // opens the menu.
   #select(index, midi, octaves) {
     const select = element("select", { ariaLabel: `Note ${index + 1}` });
     fillNoteOptions(select, midi, octaves);
+
     select.addEventListener("change", () => {
       if (select.value === DELETE) {
         this.#onDelete?.(index);
@@ -64,6 +75,28 @@ export class NoteSequence {
       this.#onEdit?.(index, edited);
       // Re-centre the choices on the new note; keeps focus because the element is reused.
       fillNoteOptions(select, edited, octaves);
+    });
+
+    attachScrub(select, {
+      read: () => Number(select.value),
+      bounds: (start) => {
+        const range = midiRange(start, octaves);
+        return { min: range[0], max: range.at(-1), step: 1 };
+      },
+      write: (value) => {
+        // The options stay centred on the note the drag began on until it ends.
+        select.value = value;
+        this.#onEdit?.(index, value);
+      },
+      onEnd: (moved) => {
+        if (moved) {
+          fillNoteOptions(select, Number(select.value), octaves);
+        } else if (select.showPicker) {
+          select.showPicker();
+        } else {
+          select.focus();
+        }
+      },
     });
     return select;
   }

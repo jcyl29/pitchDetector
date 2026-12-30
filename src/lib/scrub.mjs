@@ -20,62 +20,94 @@ export function scrubbedValue({ start, pixels, min, max, step, fine = false }) {
 }
 
 /**
- * Lets a mouse drag a number `input` up or down to change it, like a field in Photoshop or Logic.
- * A plain click focuses the field for typing, and while it is focused the mouse edits text as
- * usual. Touch and pen are ignored, so scrolling and the phone's native number keypad are
- * unaffected. Hold Shift for fine steps. Changes are reported by dispatching the input's
- * normal "change" event.
+ * Lets a mouse drag `target` up or down to change a number. Touch and pen are ignored, so
+ * scrolling and native phone controls are unaffected. Hold Shift for fine steps.
+ *
+ * @param {EventTarget & {setPointerCapture?: Function}} target
+ * @param {object} options
+ * @param {() => boolean} [options.enabled] checked on each mouse press; false leaves the press alone
+ * @param {() => number} options.read the current value, read when a drag starts
+ * @param {(start: number) => {min: number, max: number, step: number}} options.bounds
+ *   the allowed values for this drag, fixed when it starts
+ * @param {(value: number) => void} options.write called each time the dragged value changes
+ * @param {(moved: boolean) => void} [options.onEnd] called when the mouse is released;
+ *   `moved` is false for a plain click
  */
-export function attachScrub(input) {
+export function attachScrub(
+  target,
+  { enabled = () => true, read, bounds, write, onEnd = () => {} },
+) {
   let drag = null;
+  let mousePress = false;
 
-  const isFocused = () => document.activeElement === input;
-  const valueOrMin = () =>
-    Number.isFinite(input.valueAsNumber) ? input.valueAsNumber : Number(input.min);
-  const isMouseDown = (event) => event.pointerType === "mouse" && event.button === 0;
-
-  // Stops the browser focusing the field and starting a text selection while dragging.
-  input.addEventListener("mousedown", (event) => {
-    if (event.button === 0 && !isFocused()) event.preventDefault();
+  target.addEventListener("pointerdown", (event) => {
+    mousePress = event.pointerType === "mouse" && event.button === 0 && enabled();
+    if (!mousePress) return;
+    target.setPointerCapture?.(event.pointerId);
+    const start = read();
+    drag = {
+      y: event.clientY,
+      start,
+      last: start,
+      fine: event.shiftKey,
+      moved: false,
+      bounds: bounds(start),
+    };
   });
 
-  input.addEventListener("pointerdown", (event) => {
-    if (!isMouseDown(event) || isFocused()) return;
-    input.setPointerCapture(event.pointerId);
-    drag = { y: event.clientY, start: valueOrMin(), fine: event.shiftKey, moved: false };
+  // Stops the browser focusing the element, opening a menu or selecting text during a drag.
+  // Touch presses are never prevented, so native phone controls keep working.
+  target.addEventListener("mousedown", (event) => {
+    if (mousePress) event.preventDefault();
   });
 
-  input.addEventListener("pointermove", (event) => {
+  target.addEventListener("pointermove", (event) => {
     if (!drag) return;
     if (event.shiftKey !== drag.fine) {
       // Re-base when Shift is pressed or released so the value does not jump.
-      Object.assign(drag, { y: event.clientY, start: valueOrMin(), fine: event.shiftKey });
+      Object.assign(drag, { y: event.clientY, start: drag.last, fine: event.shiftKey });
     }
     const pixels = drag.y - event.clientY;
     if (Math.abs(pixels) >= DRAG_THRESHOLD_PIXELS) drag.moved = true;
 
-    const next = scrubbedValue({
-      start: drag.start,
-      pixels,
-      min: Number(input.min),
-      max: Number(input.max),
-      step: Number(input.step),
-      fine: drag.fine,
-    });
-    if (next === input.valueAsNumber) return;
-    input.value = next;
-    input.dispatchEvent(new Event("change", { bubbles: true }));
+    const next = scrubbedValue({ start: drag.start, pixels, ...drag.bounds, fine: drag.fine });
+    if (next === drag.last) return;
+    drag.last = next;
+    write(next);
   });
 
-  input.addEventListener("pointerup", () => {
-    // A click without a drag switches to typing, with the whole value selected.
-    if (drag && !drag.moved) {
+  target.addEventListener("pointerup", () => {
+    if (!drag) return;
+    const { moved } = drag;
+    drag = null;
+    onEnd(moved);
+  });
+
+  target.addEventListener("pointercancel", () => {
+    if (!drag) return;
+    drag = null;
+    onEnd(true);
+  });
+}
+
+/**
+ * Drag-to-adjust for a number input, like a field in Photoshop or Logic. A plain click focuses
+ * the field with its value selected for typing, and while it is focused the mouse edits text as
+ * usual. Changes are reported through the input's normal "change" event.
+ */
+export function scrubNumberInput(input) {
+  attachScrub(input, {
+    enabled: () => document.activeElement !== input,
+    read: () => (Number.isFinite(input.valueAsNumber) ? input.valueAsNumber : Number(input.min)),
+    bounds: () => ({ min: Number(input.min), max: Number(input.max), step: Number(input.step) }),
+    write: (value) => {
+      input.value = value;
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    },
+    onEnd: (moved) => {
+      if (moved) return;
       input.focus();
       input.select();
-    }
-    drag = null;
-  });
-  input.addEventListener("pointercancel", () => {
-    drag = null;
+    },
   });
 }
