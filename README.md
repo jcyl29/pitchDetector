@@ -22,7 +22,7 @@ Git runs `pnpm format:check` before each commit. To enable the tracked hook in a
 1. Press **Start** and allow the microphone.
 2. Hum a note and hold it steady. The bar under the meter fills; when it is full, the note is recorded into the next slot.
 3. Pause (or re-articulate, "mm-mm") before humming the same note again. Humming a different note records it straight away.
-4. Click a recorded note to change it to another pitch, or to delete it. **Play** plays the notes back as eighth notes at the playback tempo (80 BPM by default). **Reset** clears everything.
+4. Click a recorded note to change it to another pitch, or to delete it. **Play** plays the notes back as eighth notes at the playback tempo (80 BPM by default). The download icon at the top right of the card (**Export MIDI**) downloads the same notes, tempo and timing as a `.mid` file. **Reset** clears everything.
 
 `pnpm test` runs the unit tests.
 
@@ -64,6 +64,8 @@ Notes shorter than the hold time are not recorded.
 
 Each recorded note is a native `<select>` listing every semitone within the *Edit range* above and below it, followed by a **Delete note** option. Deleting frees a slot so recording can continue. Playback schedules each note back to back with the Web Audio API, using a piano-like tone made from several decaying sine-wave harmonics, so no audio libraries are needed.
 
+**Export MIDI** writes a Standard MIDI File (format 0, one track, piano) with the tempo set to the current *Playback tempo*. Every note is an eighth note (240 ticks at 480 ticks per quarter note), back to back, exactly as played. The note length is fixed in `src/music/timing.mjs`, not a setting, and playback and export both read it from there.
+
 ## Settings
 
 Open **Settings** under the buttons. Changes apply immediately and are saved in your browser (`localStorage`). Hover a label for a short hint, and **Restore defaults** resets everything. Values are checked by the browser's own input validation (min, max, step), so an invalid entry is flagged and not applied. The list, ranges and defaults live in `src/settings/settings.mjs`, and the panel is generated from it.
@@ -73,14 +75,14 @@ Open **Settings** under the buttons. Changes apply immediately and are saved in 
 | Notes to record | 8 | 1–32 | Number of slots. Changing it clears the recording. |
 | Playback tempo | 80 BPM | 30–240 | Speed of playback. Each recorded note plays as an eighth note, which at 80 BPM is 0.375 s. |
 | Hold time | 200 ms | 50–1000 | How long the pitch must stay steady before it is recorded. Lower catches shorter notes but accepts more wobble. |
-| Steadiness tolerance | 0.35 semitones | 0.1–1 | How far the pitch may drift from its median during the hold time. Loosen it for hums with vibrato, tighten it if wrong notes slip in. |
-| Gap to release | 120 ms | 40–500 | Silence this long releases the held note so the same pitch can be recorded again. Lower it if quick repeats merge, raise it if one note is recorded twice. |
-| Silence level | 0.01 | 0.001–0.1 | Input quieter than this (RMS) is ignored. Raise it if room noise triggers notes, lower it if a quiet hum is missed. |
 
-**Advanced** (rarely needed):
+**Advanced** (hidden under the Advanced toggle; the three settings above cover most tuning):
 
 | Setting | Default | Range | What it does |
 | --- | --- | --- | --- |
+| Steadiness tolerance | 0.35 semitones | 0.1–1 | How far the pitch may drift from its median during the hold time. Loosen it for hums with vibrato, tighten it if wrong notes slip in. |
+| Gap to release | 120 ms | 40–500 | Silence this long releases the held note so the same pitch can be recorded again. Lower it if quick repeats merge, raise it if one note is recorded twice. |
+| Silence level | 0.01 | 0.001–0.1 | Input quieter than this (RMS) is ignored. Raise it if room noise triggers notes, lower it if a quiet hum is missed. |
 | Minimum clarity | 0.85 | 0.5–0.99 | Frames less periodic than this (breath, noise) count as unvoiced. |
 | Volume dip | 0.5 | 0.1–0.9 | Volume must fall below this fraction of its recent peak to count as a repeat with no pause. |
 | Volume re-attack | 1.5× | 1.1–4 | After a dip, the volume must rise by this factor to release the note. |
@@ -96,7 +98,7 @@ Tests sit next to the code they cover (`*.test.mjs`).
 - `src/main.mjs`: entry point.
 - `src/app/`: the controller that wires everything together.
 - `src/audio/`: microphone input, pitch detection and note playback.
-- `src/music/`: note and frequency conversion, and the note segmenter that turns pitch frames into notes.
+- `src/music/`: note and frequency conversion, note timing, MIDI file encoding, and the note segmenter that turns pitch frames into notes.
 - `src/settings/`: the list of tunable settings, their defaults and persistence.
 - `src/ui/`: the DOM views (tuner readout, note slots, settings panel) and the stylesheet.
-- `src/lib/`: small shared helpers (math, option picking, DOM creation).
+- `src/lib/`: small shared helpers (math, option picking, DOM creation, file download).

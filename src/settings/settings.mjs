@@ -33,6 +33,7 @@ export const SETTINGS = [
   },
   {
     key: "toleranceSemitones",
+    advanced: true,
     label: "Steadiness tolerance",
     unit: "semitones",
     min: 0.1,
@@ -43,6 +44,7 @@ export const SETTINGS = [
   },
   {
     key: "gapMs",
+    advanced: true,
     label: "Gap to release",
     unit: "ms",
     min: 40,
@@ -53,6 +55,7 @@ export const SETTINGS = [
   },
   {
     key: "silenceRms",
+    advanced: true,
     label: "Silence level",
     min: 0.001,
     max: 0.1,

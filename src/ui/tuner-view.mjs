@@ -24,13 +24,17 @@ export class TunerView {
     this.#refs.play.addEventListener("click", handler);
   }
 
+  onExport(handler) {
+    this.#refs.export.addEventListener("click", handler);
+  }
+
   showPlayback(isPlaying) {
     this.#refs.play.textContent = isPlaying ? "Stop" : "Play";
   }
 
   showSequence(notes, capacity, octaves) {
     this.sequence.render(notes, capacity, octaves);
-    this.#refs.play.disabled = notes.length === 0;
+    this.#refs.play.disabled = this.#refs.export.disabled = notes.length === 0;
   }
 
   showPhase(phase, progress) {

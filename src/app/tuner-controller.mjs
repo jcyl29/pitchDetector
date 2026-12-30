@@ -1,6 +1,8 @@
 import { Microphone } from "../audio/microphone.mjs";
 import { NotePlayer } from "../audio/note-player.mjs";
 import { PitchDetector } from "../audio/pitch-detector.mjs";
+import { downloadFile } from "../lib/download.mjs";
+import { encodeMidi } from "../music/midi.mjs";
 import { describeNote, frequencyToMidi } from "../music/notes.mjs";
 import { NoteSegmenter } from "../music/note-segmenter.mjs";
 import { DEFAULT_SETTINGS, loadSettings, saveSettings } from "../settings/settings.mjs";
@@ -26,6 +28,7 @@ export class TunerController {
   constructor() {
     this.#view.onToggle(() => (this.#isRunning ? this.#stop() : this.#start()));
     this.#view.onReset(() => this.#reset());
+    this.#view.onExport(() => this.#exportMidi());
     this.#view.onPlay(() => (this.#player.isPlaying ? this.#player.stop() : this.#play()));
 
     this.#view.sequence.onDelete((index) => this.#deleteNote(index));
@@ -88,6 +91,11 @@ export class TunerController {
       onNote: (index) => this.#view.sequence.highlight(index),
       onEnd: () => this.#onPlaybackEnd(),
     });
+  }
+
+  #exportMidi() {
+    const midi = encodeMidi(this.#notes, { bpm: this.#settings.bpm });
+    downloadFile("pitch-detector-notes.mid", midi, "audio/midi");
   }
 
   #onPlaybackEnd() {
