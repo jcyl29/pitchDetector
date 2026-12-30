@@ -14,10 +14,20 @@
       <p class="frequency" data-ref="frequency">– Hz</p>
       <p class="cents" data-ref="cents">&nbsp;</p>
       <div class="meter"><div class="needle"></div></div>
-      <button type="button" data-ref="toggle">Start</button>
+      <div class="hold" aria-hidden="true"><div class="hold-fill"></div></div>
+      <ol class="sequence" data-ref="sequence" aria-label="Recorded notes"></ol>
+      <div class="actions">
+        <button type="button" data-ref="toggle">Start</button>
+        <button type="button" class="secondary" data-ref="reset">Reset</button>
+      </div>
       <p class="status" data-ref="status" role="status"></p>
+      <details class="settings">
+        <summary>Settings</summary>
+        <div class="settings-grid" data-ref="settings"></div>
+        <button type="button" class="secondary" data-ref="defaults">Restore defaults</button>
+      </details>
     </main>
 
-    <script type="module" src="./pitch-detector.js"></script>
+    <script type="module" src="./pitch-detector.mjs"></script>
   </body>
 </html>

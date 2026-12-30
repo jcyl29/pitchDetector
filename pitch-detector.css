@@ -150,3 +150,108 @@ button {
   color: var(--muted);
   font-size: 0.9rem;
 }
+
+.hold {
+  height: 0.25rem;
+  margin: 0 0.5rem 1.25rem;
+  border-radius: 999px;
+  background: var(--track);
+  overflow: hidden;
+}
+
+.hold-fill {
+  width: calc(var(--hold, 0) * 100%);
+  height: 100%;
+  background: var(--accent);
+  transition: width 60ms linear;
+}
+
+.tuner[data-phase="held"] .hold-fill {
+  background: var(--in-tune);
+}
+
+.sequence {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.sequence li {
+  padding: 0.6rem 0;
+  border: 2px solid var(--track);
+  border-radius: 0.75rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.sequence li[data-filled="true"] {
+  border-color: var(--in-tune);
+  color: var(--text);
+}
+
+.sequence li[data-next="true"] {
+  border-color: var(--accent);
+}
+
+.actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+}
+
+button.secondary {
+  background: var(--track);
+  color: var(--text);
+}
+
+.settings {
+  margin-top: 1rem;
+  text-align: left;
+}
+
+.settings summary {
+  color: var(--muted);
+  cursor: pointer;
+  text-align: center;
+}
+
+.settings-grid {
+  display: grid;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+.settings-grid label {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.9rem;
+}
+
+.settings-grid input {
+  width: 5.5rem;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--track);
+  border-radius: 0.5rem;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.settings button {
+  display: block;
+  margin: 0 auto;
+}
+
+.advanced {
+  margin-top: 0.5rem;
+}
+
+.advanced summary {
+  font-size: 0.9rem;
+}
