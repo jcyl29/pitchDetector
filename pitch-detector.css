@@ -255,3 +255,7 @@ button.secondary {
 .advanced summary {
   font-size: 0.9rem;
 }
+
+.settings-grid input:invalid {
+  border-color: var(--accent);
+}

@@ -159,14 +159,21 @@ class TunerView {
       const text = document.createElement("span");
       text.textContent = unit ? `${label} (${unit})` : label;
       const input = document.createElement("input");
-      Object.assign(input, { type: "number", name: key, min, max, step, value: values[key] });
+      Object.assign(input, {
+        type: "number",
+        name: key,
+        min,
+        max,
+        step,
+        value: values[key],
+        placeholder: DEFAULT_SETTINGS[key],
+        required: true,
+        autocomplete: "off",
+        inputMode: Number.isInteger(step) ? "numeric" : "decimal",
+      });
+      // The browser's own constraint validation (min, max, step, required) decides validity.
       input.addEventListener("change", () => {
-        const value = Number(input.value);
-        if (input.value === "" || !Number.isFinite(value)) {
-          input.value = values[key];
-          return;
-        }
-        onChange(key, Math.min(max, Math.max(min, value)));
+        if (input.reportValidity()) onChange(key, input.valueAsNumber);
       });
       element.append(text, input);
       return element;
