@@ -1,3 +1,4 @@
+import { NotePlayer } from "./note-player.mjs";
 import { NoteSegmenter } from "./note-segmenter.mjs";
 import { DEFAULT_SETTINGS, SETTINGS, loadSettings, saveSettings } from "./settings.mjs";
 
@@ -148,6 +149,20 @@ class TunerView {
     this.#refs.reset.addEventListener("click", handler);
   }
 
+  onPlay(handler) {
+    this.#refs.play.addEventListener("click", handler);
+  }
+
+  showPlayback(isPlaying) {
+    this.#refs.play.textContent = isPlaying ? "Stop" : "Play";
+  }
+
+  showPlayingNote(index) {
+    [...this.#refs.sequence.children].forEach((slot, i) => {
+      slot.dataset.playing = i === index;
+    });
+  }
+
   onDefaults(handler) {
     this.#refs.defaults.addEventListener("click", handler);
   }
@@ -208,6 +223,7 @@ class TunerView {
       return slot;
     });
     this.#refs.sequence.replaceChildren(...slots);
+    this.#refs.play.disabled = notes.length === 0;
   }
 
   showRunning(isRunning) {
@@ -248,6 +264,7 @@ class TunerController {
   #detector = new PitchDetector(this.#settings);
   #view = new TunerView();
   #segmenter = new NoteSegmenter(this.#settings);
+  #player = new NotePlayer();
   #notes = [];
   #phase = null;
   #frameId = null;
@@ -255,6 +272,7 @@ class TunerController {
   constructor() {
     this.#view.onToggle(() => (this.#isRunning ? this.#stop() : this.#start()));
     this.#view.onReset(() => this.#reset());
+    this.#view.onPlay(() => (this.#player.isPlaying ? this.#player.stop() : this.#play()));
     this.#view.onDefaults(() => this.#applySettings({ ...DEFAULT_SETTINGS }));
     this.#view.showSettings(this.#settings, (key, value) =>
       this.#applySettings({ ...this.#settings, [key]: value }),
@@ -278,7 +296,32 @@ class TunerController {
     if (noteCountChanged) this.#reset();
   }
 
+  #play() {
+    this.#view.showPlayback(true);
+    this.#view.showStatus("Playing…");
+    this.#player.play(this.#notes, {
+      bpm: this.#settings.bpm,
+      onNote: (index) => this.#view.showPlayingNote(index),
+      onEnd: () => this.#onPlaybackEnd(),
+    });
+  }
+
+  #onPlaybackEnd() {
+    this.#view.showPlayback(false);
+    this.#view.showPlayingNote(null);
+    // The microphone may have heard the speakers; start segmentation from a clean state.
+    this.#segmenter = new NoteSegmenter(this.#settings);
+    this.#phase = null;
+    const isFull = this.#notes.length >= this.#maxNotes;
+    this.#view.showStatus(isFull ? this.#fullMessage : this.#isRunning ? PHASE_MESSAGES.idle : "");
+  }
+
+  get #fullMessage() {
+    return `All ${this.#maxNotes} notes recorded. Reset to start over.`;
+  }
+
   #reset() {
+    this.#player.stop();
     this.#notes = [];
     this.#segmenter = new NoteSegmenter(this.#settings);
     this.#phase = null;
@@ -327,7 +370,7 @@ class TunerController {
     }
     if (this.#notes.length === this.#maxNotes) {
       this.#phase = "done";
-      this.#view.showStatus(`All ${this.#maxNotes} notes recorded. Reset to start over.`);
+      this.#view.showStatus(this.#fullMessage);
     } else if (state !== this.#phase) {
       this.#phase = state;
       this.#view.showStatus(PHASE_MESSAGES[state]);
@@ -337,7 +380,7 @@ class TunerController {
   #tick = () => {
     const pitch = this.#detector.detect(this.#microphone.read(), this.#microphone.sampleRate);
     if (pitch) this.#view.showNote(pitch, describeNote(pitch.frequency));
-    if (this.#notes.length < this.#maxNotes) this.#segment(pitch);
+    if (this.#notes.length < this.#maxNotes && !this.#player.isPlaying) this.#segment(pitch);
     this.#frameId = requestAnimationFrame(this.#tick);
   };
 }

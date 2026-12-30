@@ -259,3 +259,14 @@ button.secondary {
 .settings-grid input:invalid {
   border-color: var(--accent);
 }
+
+.sequence li[data-playing="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--bg);
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}

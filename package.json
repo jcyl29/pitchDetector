@@ -3,10 +3,10 @@
 	"scripts": {
 		"serve": "python3 -m http.server 8000 --bind localhost",
 		"test": "node --test",
-		"format": "oxfmt index.html pitch-detector.css pitch-detector.mjs settings.mjs note-segmenter.mjs note-segmenter.test.mjs",
-		"format:check": "oxfmt --check index.html pitch-detector.css pitch-detector.mjs settings.mjs note-segmenter.mjs note-segmenter.test.mjs",
+		"format": "oxfmt index.html pitch-detector.css pitch-detector.mjs settings.mjs note-segmenter.mjs note-segmenter.test.mjs note-player.mjs note-player.test.mjs",
+		"format:check": "oxfmt --check index.html pitch-detector.css pitch-detector.mjs settings.mjs note-segmenter.mjs note-segmenter.test.mjs note-player.mjs note-player.test.mjs",
 		"lint": "pnpm lint:js && pnpm lint:html && pnpm lint:css",
-		"lint:js": "oxlint pitch-detector.mjs settings.mjs note-segmenter.mjs note-segmenter.test.mjs",
+		"lint:js": "oxlint pitch-detector.mjs settings.mjs note-segmenter.mjs note-segmenter.test.mjs note-player.mjs note-player.test.mjs",
 		"lint:html": "html-validate index.html",
 		"lint:css": "stylelint pitch-detector.css"
 	},

@@ -103,6 +103,17 @@ export const SETTINGS = [
     hint: "Input quieter than this (RMS) is ignored.",
   },
   {
+    key: "bpm",
+    advanced: true,
+    label: "Playback tempo",
+    unit: "BPM",
+    min: 30,
+    max: 240,
+    step: 1,
+    value: 80,
+    hint: "Speed of playback. Each recorded note plays as an eighth note.",
+  },
+  {
     key: "noteCount",
     label: "Notes to record",
     min: 1,
