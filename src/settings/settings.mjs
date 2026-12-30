@@ -1,3 +1,5 @@
+import { pickFiniteNumbers } from "../lib/options.mjs";
+
 // Every tunable value lives here. The Settings panel in the page is generated from this list.
 export const SETTINGS = [
   {
@@ -141,10 +143,7 @@ const STORAGE_KEY = "pitchDetector.settings";
 export function loadSettings() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    const valid = Object.entries(saved ?? {}).filter(
-      ([key, value]) => key in DEFAULT_SETTINGS && Number.isFinite(value),
-    );
-    return { ...DEFAULT_SETTINGS, ...Object.fromEntries(valid) };
+    return { ...DEFAULT_SETTINGS, ...pickFiniteNumbers(saved, Object.keys(DEFAULT_SETTINGS)) };
   } catch {
     return { ...DEFAULT_SETTINGS };
   }

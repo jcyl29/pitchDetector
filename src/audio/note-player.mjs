@@ -1,4 +1,5 @@
-const CONCERT_A = 440;
+import { midiToFrequency } from "../music/notes.mjs";
+
 // An eighth note is half a quarter-note beat.
 const BEATS_PER_NOTE = 0.5;
 
@@ -15,8 +16,6 @@ const PARTIALS = [
   { ratio: 6, amplitude: 0.04, decaySeconds: 0.08 },
 ];
 const TOTAL_AMPLITUDE = PARTIALS.reduce((sum, { amplitude }) => sum + amplitude, 0);
-
-export const midiToFrequency = (midi) => CONCERT_A * 2 ** ((midi - 69) / 12);
 
 /** Lays notes out back to back; times are in seconds from the start of playback. */
 export function scheduleNotes(notes, bpm) {

@@ -1,12 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { midiToFrequency, scheduleNotes } from "./note-player.mjs";
-
-test("converts MIDI numbers to frequencies", () => {
-  assert.equal(midiToFrequency(69), 440);
-  assert.ok(Math.abs(midiToFrequency(60) - 261.6256) < 0.001);
-  assert.ok(Math.abs(midiToFrequency(57) - 220) < 1e-9);
-});
+import { scheduleNotes } from "./note-player.mjs";
 
 test("at 80 BPM each eighth note lasts 0.375 seconds, back to back", () => {
   const schedule = scheduleNotes([{ midi: 60 }, { midi: 60 }, { midi: 64 }], 80);

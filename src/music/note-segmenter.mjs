@@ -1,4 +1,6 @@
-import { DEFAULT_SETTINGS } from "./settings.mjs";
+import { median } from "../lib/math.mjs";
+import { pickFiniteNumbers } from "../lib/options.mjs";
+import { DEFAULT_SETTINGS } from "../settings/settings.mjs";
 
 const SEGMENTER_KEYS = [
   "holdMs",
@@ -10,12 +12,6 @@ const SEGMENTER_KEYS = [
   "newNoteSemitones",
   "peakDecayMs",
 ];
-
-const median = (values) => {
-  const sorted = [...values].sort((a, b) => a - b);
-  const mid = sorted.length >> 1;
-  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
-};
 
 /**
  * Turns a noisy per-frame pitch stream into discrete notes.
@@ -48,9 +44,7 @@ export class NoteSegmenter {
 
   /** Applies any recognised options; takes effect from the next frame. */
   configure(options) {
-    for (const key of SEGMENTER_KEYS) {
-      if (Number.isFinite(options[key])) this.#options[key] = options[key];
-    }
+    Object.assign(this.#options, pickFiniteNumbers(options, SEGMENTER_KEYS));
   }
 
   /**
